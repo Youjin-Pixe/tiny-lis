@@ -1,10 +1,35 @@
-import os,bisect as B
-os.makedirs('/output',exist_ok=1)
-for f in os.listdir('/input'):
- if f.endswith('.in'):
-  d=list(map(int,open('/input/'+f).read().split()));p=1;o=[]
-  for _ in range(d[0]):
-   n=d[p];a=d[p+1:p+1+n];p+=n+1;t=[]
-   for x in a:i=B.bisect_left(t,x);t[i:i+1]=[x]
-   o.append(str(len(t)))
-  open('/output/'+f[:-3]+'.out','w').write('\n'.join(o)+'\n')
+import bisect
+import os
+
+
+def lis_length(values):
+    tails = []
+    for value in values:
+        pos = bisect.bisect_left(tails, value)
+        if pos == len(tails):
+            tails.append(value)
+        else:
+            tails[pos] = value
+    return len(tails)
+
+
+def solve_file(path):
+    numbers = list(map(int, open(path).read().split()))
+    if not numbers:
+        return ""
+    cursor = 1
+    answers = []
+    for _ in range(numbers[0]):
+        size = numbers[cursor]
+        chunk = numbers[cursor + 1 : cursor + size + 1]
+        cursor += size + 1
+        answers.append(str(lis_length(chunk)))
+    return "\n".join(answers) + "\n"
+
+
+os.makedirs("/output", exist_ok=True)
+for name in os.listdir("/input"):
+    if name.endswith(".in"):
+        result = solve_file("/input/" + name)
+        with open("/output/" + name[:-3] + ".out", "w") as fh:
+            fh.write(result)
